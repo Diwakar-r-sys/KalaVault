@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "Skill": {
+      "title": "Skill",
+      "description": "Minimal Spark-plan skill entry storing name, optional custom image, video URL, and ZIP download URL.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Display name of the skill."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 300000,
+          "description": "Optional custom cover image URL or compressed base64 JPEG/WebP data URL."
+        },
+        "videoUrl": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 1000,
+          "pattern": "^https?://.+",
+          "description": "YouTube, Shorts, unlisted YouTube, or direct MP4 video URL."
+        },
+        "zipUrl": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 1000,
+          "pattern": "^https?://.+",
+          "description": "Google Drive, GitHub, or direct ZIP download URL."
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the verified admin."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["name", "videoUrl", "zipUrl", "ownerId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/skills/{skillId}": {
+      "schema": { "$ref": "#/entities/Skill" },
+      "description": "Publicly readable skills list; create, update, and delete restricted strictly to ramsitapowerofgod2222@gmail.com."
+    }
+  }
+}

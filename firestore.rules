@@ -1,0 +1,82 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'ramsitapowerofgod2222@gmail.com';
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidHttpUrl(val) {
+      return val is string
+        && val.size() >= 8
+        && val.size() <= 1000
+        && (val.matches('^https://.*') || val.matches('^http://.*'));
+    }
+
+    function isValidImageUrl(val) {
+      return val is string
+        && val.size() <= 300000
+        && (
+          val == ''
+          || val.matches('^https://.*')
+          || val.matches('^http://.*')
+          || val.matches('^data:image/(jpeg|jpg|png|webp);base64,.*')
+        );
+    }
+
+    function isValidSkill(data) {
+      return data.keys().hasAll(['name', 'videoUrl', 'zipUrl', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'imageUrl', 'videoUrl', 'zipUrl', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && (!('imageUrl' in data) || isValidImageUrl(data.imageUrl))
+        && isValidHttpUrl(data.videoUrl)
+        && isValidHttpUrl(data.zipUrl)
+        && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // /skills/{skillId} — public read-only; admin-only write
+    match /skills/{skillId} {
+      allow get: if isValidId(skillId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(skillId)
+        && isValidSkill(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(skillId)
+        && isValidSkill(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'imageUrl', 'videoUrl', 'zipUrl', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(skillId);
+    }
+  }
+}

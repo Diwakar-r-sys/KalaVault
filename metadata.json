@@ -1,0 +1,6 @@
+{
+  "name": "KalaVault",
+  "description": "Minimal creative skill library and connected admin panel to upload, showcase, and download 2D, 3D, video, and document skill kits.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
